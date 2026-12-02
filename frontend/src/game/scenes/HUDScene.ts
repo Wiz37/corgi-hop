@@ -21,16 +21,17 @@ export class HUDScene extends Phaser.Scene {
     const gameScene = this.scene.get('GameScene') as GameScene;
     const trophy = drawCompactTrophy(this, 22, 30, gameState.bestScore, 0);
     this.trophyCurrent = trophy.currentText!;
+    this.trophyCurrent.setVisible(false);
     this.trophyBest = trophy.bestText;
 
-    this.scoreText = this.add.text(GAME_WIDTH / 2, 130, '0', {
+    this.scoreText = this.add.text(GAME_WIDTH / 2, 116, '0', {
       fontFamily: 'system-ui, -apple-system, sans-serif',
-      fontSize: '150px', fontStyle: '900', color: '#ffffff',
-      stroke: '#3a7fd8', strokeThickness: 16,
+      fontSize: '106px', fontStyle: '900', color: '#ffffff',
+      stroke: '#3a7fd8', strokeThickness: 8,
       shadow: { color: '#24304a', fill: true, blur: 4, offsetX: 0, offsetY: 6 },
     }).setOrigin(0.5).setDepth(50).setData('testId', 'hud-score-text');
 
-    const pause = drawCircleControl(this, GAME_WIDTH - 60, 62, 76, 'pause', 'hud-pause-button', 140);
+    const pause = drawCircleControl(this, GAME_WIDTH - 56, 62, 68, 'pause', 'hud-pause-button', 92);
     bindForgivingTap(this, pause, () => {
       this.scene.pause('GameScene');
       this.scene.launch('PauseScene');
@@ -42,7 +43,7 @@ export class HUDScene extends Phaser.Scene {
     const bones = drawCompactBones(this, GAME_WIDTH - 22, 120, gameState.treats, 'top-right');
     this.treatsText = bones.text;
 
-    this.missionText = this.add.text(GAME_WIDTH / 2, 272, '', {
+    this.missionText = this.add.text(GAME_WIDTH / 2, 235, '', {
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: '20px', fontStyle: '800', color: '#ffffff',
       stroke: '#24304a', strokeThickness: 5,
@@ -52,7 +53,7 @@ export class HUDScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(52).setData('testId', 'hud-daily-mission');
     this.updateMissionText();
 
-    this.streakText = this.add.text(GAME_WIDTH / 2, 326, '', {
+    this.streakText = this.add.text(GAME_WIDTH / 2, 287, '', {
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: '24px', fontStyle: '900', color: '#fff176',
       stroke: '#24304a', strokeThickness: 6,
@@ -60,7 +61,7 @@ export class HUDScene extends Phaser.Scene {
 
     const pawX = GAME_WIDTH / 2;
     const pawY = GAME_HEIGHT - 230;
-    const pawR = 118;
+    const pawR = 76;
     const pawBg = this.add.graphics().setDepth(49);
     pawBg.fillStyle(0x18223a, 0.5);
     pawBg.fillCircle(pawX + 3, pawY + 6, pawR);
@@ -72,11 +73,11 @@ export class HUDScene extends Phaser.Scene {
     pawBg.strokeCircle(pawX, pawY, pawR);
 
     const paw = this.add.image(pawX, pawY, 'ui_paw_button')
-      .setDisplaySize(230, 230)
+      .setDisplaySize(144, 144)
       .setAlpha(1)
       .setDepth(50)
       .setData('testId', 'hud-jump-button-art');
-    this.tweens.add({ targets: paw, scale: paw.scale * 1.04, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
 
     // The visible paw stays centered, but the calibrated tap zone covers most of
     // the lower screen. Jumping fires on touch-down for immediate response.
@@ -85,7 +86,9 @@ export class HUDScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .setData('testId', 'hud-jump-button');
     jumpHit.on('pointerdown', () => {
-      this.tweens.add({ targets: paw, scale: paw.scale * 0.88, duration: 80, yoyo: true });
+      this.tweens.killTweensOf(paw);
+      paw.setDisplaySize(144, 144);
+      this.tweens.add({ targets: paw, scaleX: paw.scaleX * 0.9, scaleY: paw.scaleY * 0.9, duration: 65, yoyo: true });
       if (typeof gameScene.tryJump === 'function') gameScene.tryJump();
     });
 
@@ -94,7 +97,7 @@ export class HUDScene extends Phaser.Scene {
       fontSize: '30px', fontStyle: '900', color: '#ffffff',
       stroke: '#24304a', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(50);
-    this.tweens.add({ targets: jumpLabel, alpha: { from: 1, to: 0.65 }, duration: 900, yoyo: true, repeat: -1 });
+    jumpLabel.setAlpha(0.9);
 
     if ((import.meta as any).env?.MODE !== 'production') {
       this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 40, 'TEST ADS', {
@@ -104,14 +107,16 @@ export class HUDScene extends Phaser.Scene {
       }).setOrigin(1, 1).setDepth(60).setData('testId', 'hud-test-ads-badge');
     }
 
-    this.buildMuteButton(60, 200);
+    this.buildMuteButton(60, 155);
 
-    const milestones = new Set([10, 25, 50, 75, 100]);
+    const milestones = new Set([5, 10, 25, 50, 75, 100]);
     let lastNewBestBannerAt = -1;
     gameScene.events.on('scoreChanged', (score: number) => {
       this.scoreText.setText(`${score}`);
       this.trophyCurrent.setText(`${score}`);
-      this.tweens.add({ targets: this.scoreText, scale: 1.12, duration: 90, yoyo: true });
+      this.tweens.killTweensOf(this.scoreText);
+      this.scoreText.setScale(1);
+      this.tweens.add({ targets: this.scoreText, scale: 1.08, duration: 90, yoyo: true });
       if (score > gameState.bestScore) {
         this.trophyBest.setText(`BEST: ${score}`);
         if (lastNewBestBannerAt !== score && score === gameState.bestScore + 1) {
@@ -139,7 +144,7 @@ export class HUDScene extends Phaser.Scene {
       if (text.startsWith('MISSION COMPLETE')) this.spawnMilestoneConfetti();
     });
 
-    this.events.on(Phaser.Scenes.Events.SHUTDOWN, () => {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       gameScene.events.off('scoreChanged');
       gameScene.events.off('treatsChanged');
       gameScene.events.off('missionUpdated');
@@ -160,7 +165,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   private showMilestoneBanner(text: string, tint = 0xffd23c): void {
-    const y = 260;
+    const y = 365;
     const graphics = this.add.graphics().setDepth(70);
     graphics.fillStyle(0x18223a, 0.85);
     graphics.fillRoundedRect(GAME_WIDTH / 2 - 190, y - 42, 380, 84, 20);
@@ -183,6 +188,7 @@ export class HUDScene extends Phaser.Scene {
   }
 
   private milestoneCopy(score: number): string {
+    if (score === 5) return 'GREAT START!';
     if (score === 10) return 'NICE! 10 HOPS';
     if (score === 25) return '25 HOPS!';
     if (score === 50) return 'HALF CENTURY!';
@@ -234,7 +240,7 @@ export class HUDScene extends Phaser.Scene {
       graphics.destroy();
     }
     const centerX = GAME_WIDTH / 2;
-    const centerY = 260;
+    const centerY = 365;
     const burst = this.add.particles(0, 0, key, {
       x: centerX, y: centerY,
       speedX: { min: -260, max: 260 },

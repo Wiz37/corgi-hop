@@ -30,8 +30,8 @@ export interface ParallaxLayers {
 export const GROUND_Y = 920;
 const HILLS_Y = 760;
 const MOUNTAINS_Y = 670;
-const CLOUDS_Y = 260;
-const CLOUDS_FAR_Y = 170;
+const CLOUDS_Y = 370;
+const CLOUDS_FAR_Y = 245;
 const GRASS_Y = 1000;
 const PATH_Y = 970;
 const FG_Y = 1170;
@@ -42,8 +42,8 @@ const FG_Y = 1170;
  */
 function addCartoonSun(scene: Phaser.Scene): void {
   const x = GAME_WIDTH - 145;
-  const y = 145;
-  const radius = 54;
+  const y = 435;
+  const radius = 40;
   const sun = scene.add.graphics().setDepth(0.5).setName('sunny-sky-sun');
 
   // Soft glow rings.
@@ -53,7 +53,7 @@ function addCartoonSun(scene: Phaser.Scene): void {
   sun.fillCircle(x, y, radius + 20);
 
   // Rounded rays matching the game's bold outlined cartoon style.
-  sun.lineStyle(10, 0xffc928, 0.95);
+  sun.lineStyle(6, 0xffd36b, 0.65);
   for (let index = 0; index < 12; index++) {
     const angle = (Math.PI * 2 * index) / 12;
     const inner = radius + 13;
@@ -79,28 +79,38 @@ export function buildParallax(scene: Phaser.Scene): ParallaxLayers {
   const sky = scene.add.rectangle(GAME_WIDTH / 2, 700, GAME_WIDTH, 1000, 0xa8dcff).setDepth(0);
   // Soft gradient overlay (dark to light)
   const gradient = scene.add.graphics().setDepth(0);
-  gradient.fillGradientStyle(0x3fa7ff, 0x3fa7ff, 0xd8efff, 0xd8efff, 1, 1, 1, 1);
+  gradient.fillGradientStyle(0x6cb9ee, 0x6cb9ee, 0xd8efff, 0xd8efff, 1, 1, 1, 1);
   gradient.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT * 0.62);
 
   addCartoonSun(scene);
 
-  const cloudsFar = scene.add.tileSprite(GAME_WIDTH / 2, CLOUDS_FAR_Y, GAME_WIDTH, 220, 'bg_clouds');
-  cloudsFar.setDepth(1);
-  cloudsFar.setAlpha(0.55);
-  cloudsFar.setTileScale(0.6, 0.6);
-  cloudsFar.tilePositionX = 200;
-
-  const clouds = scene.add.tileSprite(GAME_WIDTH / 2, CLOUDS_Y, GAME_WIDTH, 300, 'bg_clouds');
-  clouds.setDepth(2);
-  clouds.setAlpha(0.95);
+  // Render complete, soft clouds in a single cached tile; no clipped outlines.
+  const cloudKey = 'clean_clouds_v1';
+  if (!scene.textures.exists(cloudKey)) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false);
+    g.fillStyle(0xffffff, 1);
+    for (const [x, y, s] of [[130, 80, 1], [520, 145, 0.72], [850, 65, 0.85]]) {
+      g.fillEllipse(x, y + 16 * s, 160 * s, 44 * s);
+      g.fillCircle(x - 38 * s, y + 5 * s, 27 * s);
+      g.fillCircle(x + 1 * s, y - 12 * s, 39 * s);
+      g.fillCircle(x + 43 * s, y + 3 * s, 29 * s);
+    }
+    g.generateTexture(cloudKey, 1024, 220);
+    g.destroy();
+  }
+  const cloudsFar = scene.add.tileSprite(GAME_WIDTH / 2, CLOUDS_FAR_Y, GAME_WIDTH, 220, cloudKey)
+    .setDepth(1).setAlpha(0.15);
+  cloudsFar.tilePositionX = 320;
+  const clouds = scene.add.tileSprite(GAME_WIDTH / 2, CLOUDS_Y, GAME_WIDTH, 220, cloudKey)
+    .setDepth(2).setAlpha(0.60);
 
   const mountains = scene.add.tileSprite(GAME_WIDTH / 2, MOUNTAINS_Y, GAME_WIDTH, 260, 'bg_mountains');
-  mountains.setDepth(3);
+  mountains.setDepth(3).setAlpha(0.82);
   mountains.tilePositionY = 180; // skip transparent top of source image
   mountains.setTileScale(0.7, 0.7);
 
   const hills = scene.add.tileSprite(GAME_WIDTH / 2, HILLS_Y, GAME_WIDTH, 280, 'bg_hills');
-  hills.setDepth(4);
+  hills.setDepth(4).setAlpha(0.88);
   hills.tilePositionY = 60;
   hills.setTileScale(0.75, 0.75);
 
@@ -120,8 +130,9 @@ export function buildParallax(scene: Phaser.Scene): ParallaxLayers {
   path.tileScaleX = 0.75;
   path.tileScaleY = 0.75;
 
+  scene.add.rectangle(GAME_WIDTH / 2, 1170, GAME_WIDTH, 300, 0x78ad48).setDepth(7);
   const foreground = scene.add.tileSprite(GAME_WIDTH / 2, FG_Y, GAME_WIDTH, 280, 'bg_foreground');
-  foreground.setDepth(20);
+  foreground.setDepth(9).setAlpha(0.85);
   foreground.tilePositionY = 260;
   foreground.setTileScale(0.65, 0.65);
 

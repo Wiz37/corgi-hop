@@ -30,7 +30,7 @@ function replaceDamagedTreeArtwork(scene: any): void {
     child.setTexture('tree_right');
     child.setDisplaySize(displayWidth, displayHeight);
     child.setFlipX(true);
-    child.setAlpha(1);
+    // Preserve the existing scenery opacity so distant trees remain subdued.
     child.clearTint?.();
   }
 }

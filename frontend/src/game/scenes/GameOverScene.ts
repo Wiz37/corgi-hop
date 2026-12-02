@@ -96,7 +96,7 @@ export class GameOverScene extends Phaser.Scene {
 
     if (!this.args.reviveUsed && services.ads.isRewardedAvailable()) {
       new PolishedButton(this, {
-        x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 75, w: 460, h: 92,
+        x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 185, w: 460, h: 78,
         label: 'REVIVE (Ad)', color: 0xffb02f, shadowColor: 0xb26810,
         testId: 'gameover-revive',
         onTap: async () => {
@@ -108,7 +108,7 @@ export class GameOverScene extends Phaser.Scene {
 
     const doubledLabel = this.args.doubleTreatsClaimed ? '2x BONES ✓' : '2x BONES (Ad)';
     const doubleButton = new PolishedButton(this, {
-      x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 185, w: 460, h: 92,
+      x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 275, w: 460, h: 78,
       label: doubledLabel, color: 0x4bb8ff, shadowColor: 0x1f6ea0,
       testId: 'gameover-double-treats',
       onTap: async () => {
@@ -123,13 +123,13 @@ export class GameOverScene extends Phaser.Scene {
     });
 
     new PolishedButton(this, {
-      x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 295, w: 460, h: 92,
+      x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 90, w: 500, h: 94,
       label: 'PLAY AGAIN', color: 0x4bb04b, shadowColor: 0x1e6b1e,
       testId: 'gameover-restart',
       onTap: async () => { await services.ads.maybeShowInterstitial(); this.args.onRestart(); },
     });
     new PolishedButton(this, {
-      x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 405, w: 460, h: 92,
+      x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 365, w: 460, h: 78,
       label: 'MAIN MENU', color: 0x2a3d67, shadowColor: 0x18223a,
       testId: 'gameover-menu',
       onTap: async () => { await services.ads.maybeShowInterstitial(); this.args.onMenu(); },

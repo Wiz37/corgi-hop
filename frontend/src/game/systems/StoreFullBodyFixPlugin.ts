@@ -50,8 +50,7 @@ function replaceCardPortrait(
 
   const asset = stockPortraitAsset(scene, definition);
   const index = card.getIndex(currentPortrait);
-  const width = currentPortrait.displayWidth;
-  const height = currentPortrait.displayHeight;
+  const boxSize = Math.max(currentPortrait.displayWidth, currentPortrait.displayHeight);
   const x = currentPortrait.x;
   const y = currentPortrait.y;
   const alpha = currentPortrait.alpha;
@@ -60,12 +59,12 @@ function replaceCardPortrait(
   card.remove(currentPortrait, true);
 
   const sprite = scene.add.sprite(x, y, asset.texture, asset.frame)
-    .setDisplaySize(width, height)
     .setAlpha(alpha)
     .setFlipX(false)
     .setAngle(0)
     .setDepth(depth);
 
+  sprite.setScale(Math.min(boxSize / sprite.width, boxSize / sprite.height));
   if (definition.tint !== undefined) sprite.setTint(definition.tint);
   if (index >= 0) card.addAt(sprite, index);
   else card.add(sprite);

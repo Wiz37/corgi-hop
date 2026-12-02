@@ -53,13 +53,13 @@ export class PolishedButton extends Phaser.GameObjects.Container {
     this.drawBackground(false);
 
     const hasIcon = !!(opts.iconTexture && scene.textures.exists(opts.iconTexture));
-    this.text = scene.add.text(0, -2, opts.label, {
+    this.text = scene.add.text(0, -1, opts.label, {
       fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
       fontSize: `${this.opts.fontSize}px`,
       fontStyle: '900',
       color: this.opts.textColor,
       stroke: '#24304a',
-      strokeThickness: 6,
+      strokeThickness: 3,
       align: 'center',
     }).setOrigin(0.5);
 
@@ -91,7 +91,7 @@ export class PolishedButton extends Phaser.GameObjects.Container {
     // Use a separate scene-level zone at the exact visual coordinates. This
     // avoids Container-local coordinate offsets that made iPhone taps register
     // to the left of the drawn button.
-    this.touchZone = scene.add.zone(opts.x, opts.y, opts.w, opts.h + 24)
+    this.touchZone = scene.add.zone(opts.x, opts.y, opts.w, opts.h + 10)
       .setDepth((this.opts.depth ?? 30) + 1)
       .setInteractive({ useHandCursor: true });
     if (opts.testId) this.touchZone.setData('testId', `${opts.testId}-touch-zone`);
@@ -101,10 +101,12 @@ export class PolishedButton extends Phaser.GameObjects.Container {
       activationDelayMs: 15,
       onPress: () => {
         this.drawBackground(true);
+        scene.tweens.killTweensOf(this);
         scene.tweens.add({ targets: this, scale: 0.96, duration: 45, ease: 'Sine.easeOut' });
       },
       onRelease: () => {
         this.drawBackground(false);
+        scene.tweens.killTweensOf(this);
         scene.tweens.add({ targets: this, scale: 1, duration: 75, ease: 'Back.Out' });
       },
     });
@@ -117,8 +119,8 @@ export class PolishedButton extends Phaser.GameObjects.Container {
     const g = this.graphics;
     g.clear();
 
-    const radius = h / 2;
-    const shadowOffset = pressed ? 4 : 10;
+    const radius = Math.min(h / 2, 28);
+    const shadowOffset = pressed ? 2 : 6;
 
     g.fillStyle(shadowColor, 1);
     g.fillRoundedRect(-w / 2, -h / 2 + shadowOffset, w, h, radius);
@@ -127,7 +129,7 @@ export class PolishedButton extends Phaser.GameObjects.Container {
     g.fillRoundedRect(-w / 2, -h / 2, w, h - (pressed ? 4 : 0), radius);
 
     // Keep the white gloss inset evenly so its outline follows the button.
-    g.fillStyle(0xffffff, 0.26);
+    g.fillStyle(0xffffff, 0.14);
     g.fillRoundedRect(
       -w / 2 + 12,
       -h / 2 + 8,
@@ -136,7 +138,7 @@ export class PolishedButton extends Phaser.GameObjects.Container {
       Math.max(12, radius - 8),
     );
 
-    g.lineStyle(6, strokeColor, 1);
+    g.lineStyle(3, strokeColor, 1);
     g.strokeRoundedRect(-w / 2, -h / 2, w, h, radius);
   }
 }

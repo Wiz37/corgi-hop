@@ -38,12 +38,12 @@ export class CorgiSelectScene extends Phaser.Scene {
     const cols = 2;
     const sparsePage = CORGIS.length <= 2;
     const cardW = sparsePage ? 315 : 300;
-    const cardH = sparsePage ? 420 : 288;
+    const cardH = sparsePage ? 420 : 280;
     const gapX = sparsePage ? 26 : 30;
     const gapY = sparsePage ? 0 : 16;
     const totalW = cols * cardW + (cols - 1) * gapX;
     const startX = (GAME_WIDTH - totalW) / 2 + cardW / 2;
-    const startY = sparsePage ? 430 : 278;
+    const startY = sparsePage ? 430 : 283;
     CORGIS.forEach((corgi, index) => {
       const col = index % cols;
       const row = Math.floor(index / cols);
@@ -51,7 +51,7 @@ export class CorgiSelectScene extends Phaser.Scene {
     });
 
     new PolishedButton(this, {
-      x: GAME_WIDTH / 2, y: GAME_HEIGHT - 58, w: 300, h: 76,
+      x: GAME_WIDTH / 2, y: GAME_HEIGHT - 48, w: 300, h: 66,
       label: 'BACK', color: 0x2a3d67, shadowColor: 0x18223a,
       testId: 'select-back',
       onTap: () => this.scene.start('MenuScene'),
@@ -79,9 +79,9 @@ export class CorgiSelectScene extends Phaser.Scene {
     const portraitSize = largeCard ? 270 : 172;
     const imageY = largeCard ? -70 : -54;
     const image = this.add.image(0, imageY, texture, textureFrame)
-      .setDisplaySize(portraitSize, portraitSize)
       .setAlpha(1)
       .setFlipX(false);
+    image.setScale(Math.min(portraitSize / image.width, portraitSize / image.height));
     if (def.tint) image.setTint(def.tint);
     card.add(image);
 
@@ -106,7 +106,7 @@ export class CorgiSelectScene extends Phaser.Scene {
       actionLabel = `UNLOCK  ${price}`;
       color = 0xffb02f;
       shadow = 0xb26810;
-      card.add(this.add.text(0, largeCard ? 134 : 86, 'BONES', {
+      card.add(this.add.text(0, largeCard ? 130 : 78, 'BONES', {
         fontFamily: 'system-ui, -apple-system, sans-serif',
         fontSize: '13px', fontStyle: '800', color: '#8a5000',
       }).setOrigin(0.5));
@@ -126,7 +126,7 @@ export class CorgiSelectScene extends Phaser.Scene {
     };
 
     new PolishedButton(this, {
-      x, y: y + h / 2 - 32, w: largeCard ? 246 : 224, h: 72,
+      x, y: y + h / 2 - 35, w: largeCard ? 246 : 224, h: 50,
       label: actionLabel,
       color, shadowColor: shadow,
       testId: `select-corgi-${id}-btn`,
@@ -237,7 +237,7 @@ export class CorgiSelectScene extends Phaser.Scene {
     };
 
     cancelButton = new PolishedButton(this, {
-      x: cx - 150, y: cy + 215, w: 225, h: 84,
+      x: cx - 137, y: cy + 215, w: 230, h: 84,
       label: 'CANCEL', color: 0x73809a, shadowColor: 0x46516a,
       depth: 94,
       testId: `bone-buy-cancel-${id}`,
@@ -245,7 +245,7 @@ export class CorgiSelectScene extends Phaser.Scene {
     });
 
     confirmButton = new PolishedButton(this, {
-      x: cx + 135, y: cy + 215, w: 320, h: 84,
+      x: cx + 137, y: cy + 215, w: 270, h: 84,
       label: 'CONFIRM UNLOCK',
       color: canAfford ? 0x4bb04b : 0x9aa4b5,
       shadowColor: canAfford ? 0x1e6b1e : 0x626d80,

@@ -40,15 +40,18 @@ export class MenuScene extends Phaser.Scene {
     this.cameras.main.fadeIn(260, 63, 167, 255);
 
     // ---- Running corgi that walks across the scene ----
-    const runTex = this.textures.exists('corgi_run') ? 'corgi_run' : 'corgi_idle';
-    this.corgi = this.add.sprite(-120, this.layers.groundTop - 40, runTex, 0);
+    const selected = CORGIS.find((c) => c.id === gameState.selectedCorgi) ?? CORGIS[0];
+    const runTex = selected.runSheetKey && this.textures.exists(selected.runSheetKey) ? selected.runSheetKey : (this.textures.exists('corgi_run') ? 'corgi_run' : 'corgi_idle');
+    this.corgi = this.add.sprite(-120, this.layers.groundTop, runTex, (selected as typeof selected & { runFrame?: number }).runFrame ?? 0);
     this.corgi.setDepth(15);
-    this.corgi.setDisplaySize(200, 190);
-    if (this.anims.exists('run')) this.corgi.play('run');
+    this.corgi.setOrigin(0.5, 1).setScale(Math.min(220 / this.corgi.width, 160 / this.corgi.height));
+    const anim = selected.runAnimKey ?? 'run';
+    if (this.anims.exists(anim)) this.corgi.play(anim);
+    if (selected.tint !== undefined) this.corgi.setTint(selected.tint);
     // Ground shadow follows the corgi
     const shadow = this.add.ellipse(this.corgi.x, this.layers.groundTop - 4, 140, 26, 0x000000, 0.22).setDepth(14);
     // Corgi bounce
-    this.tweens.add({ targets: this.corgi, y: this.layers.groundTop - 70, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: this.corgi, y: this.layers.groundTop - 4, duration: 180, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // Corgi walks across screen and restarts
     this.tweens.add({
       targets: this.corgi,
@@ -100,7 +103,7 @@ export class MenuScene extends Phaser.Scene {
 
     // ---- Big focal PLAY button ----
     new PolishedButton(this, {
-      x: GAME_WIDTH / 2, y: 640, w: 460, h: 140,
+      x: GAME_WIDTH / 2, y: 645, w: 520, h: 116,
       label: 'PLAY',
       color: 0xffb02f, shadowColor: 0xb26810,
       testId: 'menu-play-button',
@@ -110,13 +113,13 @@ export class MenuScene extends Phaser.Scene {
 
     // Two smaller secondary buttons (side by side)
     new PolishedButton(this, {
-      x: GAME_WIDTH / 2 - 130, y: 800, w: 260, h: 96,
+      x: GAME_WIDTH / 2 - 140, y: 790, w: 240, h: 92,
       label: 'CORGIS', color: 0x4bb8ff, shadowColor: 0x1f6ea0,
       testId: 'menu-corgis-button',
       onTap: () => this.scene.start('CorgiSelectScene'),
     });
     new PolishedButton(this, {
-      x: GAME_WIDTH / 2 + 130, y: 800, w: 260, h: 96,
+      x: GAME_WIDTH / 2 + 140, y: 790, w: 240, h: 92,
       label: 'SHOP', color: 0x4bb04b, shadowColor: 0x1e6b1e,
       testId: 'menu-shop-button',
       onTap: () => this.scene.start('ShopScene'),
@@ -125,7 +128,7 @@ export class MenuScene extends Phaser.Scene {
     // Selected corgi indicator (small pill above the play button)
     const cd = CORGIS.find((c) => c.id === gameState.selectedCorgi) ?? CORGIS[0];
     const label = `Playing as: ${cd.name}`;
-    const w = 320, h = 44, x = GAME_WIDTH / 2, y = 540;
+    const w = 440, h = 44, x = GAME_WIDTH / 2, y = 540;
     const g = this.add.graphics().setDepth(30);
     g.fillStyle(0x24304a, 0.75);
     g.fillRoundedRect(x - w / 2, y - h / 2, w, h, h / 2);
@@ -137,7 +140,7 @@ export class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(31);
 
     // "TAP" hint under buttons (frozen — no alpha pulse per freeze rules)
-    this.add.text(GAME_WIDTH / 2, 920, 'Tap PLAY to start hopping!', {
+    this.add.text(GAME_WIDTH / 2, 875, 'Beat your best • Unlock new corgis', {
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: '22px', fontStyle: '800', color: '#ffffff',
       stroke: '#24304a', strokeThickness: 4,

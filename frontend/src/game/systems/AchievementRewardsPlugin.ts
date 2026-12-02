@@ -78,7 +78,7 @@ function installBadgeProgressUi(MenuSceneClass?: SceneClass, GameOverSceneClass?
       gameOverProto.create = function createGameOverWithBadgeProgress(...args: unknown[]) {
         const result = originalGameOverCreate.apply(this, args);
         const height = Number(this.scale?.gameSize?.height || 1280);
-        addBadgePill(this, height / 2 + 18, 'gameover-badge-progress');
+        addBadgePill(this, height / 2 + 12, 'gameover-badge-progress');
         return result;
       };
     }

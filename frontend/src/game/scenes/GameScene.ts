@@ -852,17 +852,19 @@ export class GameScene extends Phaser.Scene {
 
   private collectTreat(s: Phaser.GameObjects.Sprite): void {
     if (!s.active) return;
+    const pickupX = s.x;
+    const pickupY = s.y;
     s.destroy();
     this.treatsThisRun += 1;
     this.events.emit('treatsThisRun', this.treatsThisRun);
     gameState.addTreats(1);
     this.events.emit('treatsChanged', gameState.treats);
     // Little pop
-    const pop = this.add.text(s.x, s.y, '+1', {
+    const pop = this.add.text(pickupX, pickupY, '+1', {
       fontFamily: 'system-ui', fontSize: '28px', fontStyle: '900',
       color: '#ffd23c', stroke: '#24304a', strokeThickness: 5,
     }).setOrigin(0.5).setDepth(30);
-    this.tweens.add({ targets: pop, y: pop.y - 60, alpha: 0, duration: 700, onComplete: () => pop.destroy() });
+    this.tweens.add({ targets: pop, y: pop.y - 75, alpha: 0, duration: 550, ease: 'Sine.easeOut', onComplete: () => pop.destroy() });
   }
 
   private onObstaclePassed(): void {
@@ -1010,11 +1012,11 @@ export class GameScene extends Phaser.Scene {
     const items: Array<{ key: string; y: number; scale: number; depth: number; alpha?: number; scroll: number }> = [
       // Big trees sit slightly behind the fence line so their roots still
       // touch the grass strip.
-      { key: 'tree_left',  y: this.groundY - 4,  scale: 0.35, depth: 6.4, alpha: 0.95, scroll: 60 },
-      { key: 'tree_right', y: this.groundY - 4,  scale: 0.32, depth: 6.4, alpha: 0.95, scroll: 60 },
+      { key: 'tree_left',  y: this.groundY - 4,  scale: 0.25, depth: 4.5, alpha: 0.62, scroll: 60 },
+      { key: 'tree_right', y: this.groundY - 4,  scale: 0.23, depth: 4.5, alpha: 0.62, scroll: 60 },
       // Small bushes hug the grass line (feet just above the path).
-      { key: 'bush',       y: this.groundY - 2,  scale: 0.22, depth: 6.8, alpha: 1,    scroll: 90 },
-      { key: 'bush',       y: this.groundY - 4,  scale: 0.20, depth: 6.8, alpha: 1,    scroll: 90 },
+      { key: 'bush',       y: this.groundY - 2,  scale: 0.17, depth: 5.5, alpha: 0.75,    scroll: 90 },
+      { key: 'bush',       y: this.groundY - 4,  scale: 0.16, depth: 5.5, alpha: 0.75,    scroll: 90 },
       // Rocks between the corgi and the horizon
       
     ];
