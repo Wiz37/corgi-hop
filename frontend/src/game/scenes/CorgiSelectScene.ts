@@ -86,7 +86,7 @@ export class CorgiSelectScene extends Phaser.Scene {
     card.add(image);
 
     const nameFontSize = def.name.length > 23 ? 17 : def.name.length > 19 ? 18 : 21;
-    const nameY = largeCard ? 100 : 58;
+    const nameY = largeCard ? 100 : 53;
     card.add(this.add.text(0, nameY, def.name, {
       fontFamily: 'system-ui, -apple-system, sans-serif',
       fontSize: `${nameFontSize}px`, fontStyle: '900', color: '#24304a',
@@ -103,13 +103,10 @@ export class CorgiSelectScene extends Phaser.Scene {
       color = selected ? 0xffb02f : 0x4bb04b;
       shadow = selected ? 0xb26810 : 0x1e6b1e;
     } else if (price > 0) {
-      actionLabel = `UNLOCK  ${price}`;
+      actionLabel = `UNLOCK ${price} BONES`;
       color = 0xffb02f;
       shadow = 0xb26810;
-      card.add(this.add.text(0, largeCard ? 130 : 78, 'BONES', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '13px', fontStyle: '800', color: '#8a5000',
-      }).setOrigin(0.5));
+
     } else {
       actionLabel = 'LOCKED';
     }

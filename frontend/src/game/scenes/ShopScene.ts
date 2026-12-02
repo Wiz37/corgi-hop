@@ -38,8 +38,8 @@ export class ShopScene extends Phaser.Scene {
 
     // Product cards
     const catalog = services.purchases.getCatalog();
-    const startY = 300;
-    const rowH = 168;
+    const startY = 290;
+    const rowH = 166;
     catalog.forEach((p, i) => this.buildProductCard(startY + i * rowH, p));
 
     this.buildBonusTreatsRow(startY + catalog.length * rowH);
@@ -98,7 +98,7 @@ export class ShopScene extends Phaser.Scene {
     }));
     c.add(this.add.text(-cardW / 2 + 24, -cardH / 2 + 58, p.description, {
       fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: '15px', fontStyle: '500', color: '#3a4655',
-      wordWrap: { width: cardW - 220 },
+      wordWrap: { width: cardW - 250 },
     }));
     c.add(this.add.text(-cardW / 2 + 24, -cardH / 2 + 108, '• ' + p.benefits.join('   • '), {
       fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: '13px', fontStyle: '600', color: '#4bb04b',
@@ -147,6 +147,7 @@ export class ShopScene extends Phaser.Scene {
     }));
     c.add(this.add.text(-cardW / 2 + 24, -cardH / 2 + 60, `Watch a short ad. ${remaining} of 3 remaining today.`, {
       fontFamily: 'system-ui, -apple-system, sans-serif', fontSize: '16px', fontStyle: '600', color: '#3a4655',
+      wordWrap: { width: cardW - 250 },
     }));
     new PolishedButton(this, {
       x: cardW / 2 - 100 + GAME_WIDTH / 2, y: y, w: 180, h: 84,

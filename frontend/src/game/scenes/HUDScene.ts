@@ -65,14 +65,27 @@ export class HUDScene extends Phaser.Scene {
     const pawBg = this.add.graphics().setDepth(49);
     pawBg.fillStyle(0x18223a, 0.5);
     pawBg.fillCircle(pawX + 3, pawY + 6, pawR);
-    pawBg.fillStyle(0xffffff, 0.55);
+    pawBg.fillStyle(0xf4ffec, 0.92);
     pawBg.fillCircle(pawX, pawY, pawR);
     pawBg.fillStyle(0xffffff, 0.35);
     pawBg.fillCircle(pawX - pawR * 0.3, pawY - pawR * 0.3, pawR * 0.55);
-    pawBg.lineStyle(6, 0xffffff, 0.9);
+    pawBg.lineStyle(4, 0x245b50, 0.9);
     pawBg.strokeCircle(pawX, pawY, pawR);
 
-    const paw = this.add.image(pawX, pawY, 'ui_paw_button')
+    // A crisp, cached vector paw replaces the distressed raster control art.
+    const pawKey = 'clean_paw_control_v1';
+    if (!this.textures.exists(pawKey)) {
+      const g = this.make.graphics({ x: 0, y: 0 }, false);
+      g.fillStyle(0x245b50, 1);
+      g.fillEllipse(72, 89, 53, 42);
+      g.fillEllipse(34, 58, 22, 30);
+      g.fillEllipse(58, 39, 22, 32);
+      g.fillEllipse(86, 39, 22, 32);
+      g.fillEllipse(110, 58, 22, 30);
+      g.generateTexture(pawKey, 144, 144);
+      g.destroy();
+    }
+    const paw = this.add.image(pawX, pawY, pawKey)
       .setDisplaySize(144, 144)
       .setAlpha(1)
       .setDepth(50)
