@@ -70,12 +70,24 @@ export function installVariableJump(
     states.set(this, { pointerHeld: false, jumpStartedAt: 0 });
 
     const originalTryJump = this.tryJump;
+    const originalExecute = this.executeJumpIfPossible;
+    // Track the actual launch, including a buffered jump that fires on landing.
+    this.executeJumpIfPossible = (...jumpArgs: unknown[]) => {
+      const before = Number(this.corgi?.body?.velocity?.y) || 0;
+      const result = originalExecute.apply(this, jumpArgs);
+      const after = Number(this.corgi?.body?.velocity?.y) || 0;
+      if (after < -100 && after < before - 100) {
+        stateFor(this).jumpStartedAt = Number(this.time?.now) || 0;
+      }
+      return result;
+    };
     this.input?.off?.('pointerdown', originalTryJump, this);
     this.input?.keyboard?.off?.('keydown-SPACE', originalTryJump, this);
     this.input?.keyboard?.off?.('keydown-UP', originalTryJump, this);
 
     this.tryJump = (...jumpArgs: unknown[]) => {
       const state = stateFor(this);
+      if ((jumpArgs[0] as { repeat?: boolean } | undefined)?.repeat) return;
       state.pointerHeld = true;
       const beforeVelocity = Number(this.corgi?.body?.velocity?.y) || 0;
       const jumpResult = originalTryJump.apply(this, jumpArgs);
@@ -95,6 +107,16 @@ export function installVariableJump(
     this.input?.on?.('pointerupoutside', release);
     this.input?.keyboard?.on?.('keyup-SPACE', release);
     this.input?.keyboard?.on?.('keyup-UP', release);
+    // Restore instance methods before another create wraps them again.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.tryJump = originalTryJump;
+      this.executeJumpIfPossible = originalExecute;
+      release();
+    });
+    this.events.on(Phaser.Scenes.Events.PAUSE, release);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.PAUSE, release);
+    });
     return result;
   };
 
@@ -118,7 +140,7 @@ export function installVariableJump(
       && body.velocity.y < 0
       && !this.ended
     ) {
-      const boost = HOLD_UPWARD_ACCELERATION * Math.max(0, delta) / 1000;
+      const boost = HOLD_UPWARD_ACCELERATION * Math.min(50, Math.max(0, delta)) / 1000;
       body.setVelocityY(Math.max(MAX_HELD_UPWARD_VELOCITY, body.velocity.y - boost));
     }
 
