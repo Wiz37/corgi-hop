@@ -87,6 +87,7 @@ export class GameScene extends Phaser.Scene {
   // Jump feel
   private coyoteUntil = 0;
   private jumpBufferedUntil = 0;
+  private landingUntil = 0;
   private readonly COYOTE_MS = 110;
   private readonly BUFFER_MS = 140;
 
@@ -96,6 +97,12 @@ export class GameScene extends Phaser.Scene {
     // Reset per-run state (decor is rebuilt in create, but keep the array
     // reference clean between restarts).
     this.decor = [];
+    this.jumpBufferedUntil = 0;
+    this.coyoteUntil = 0;
+    this.landingUntil = 0;
+    this.runBobPhase = 0;
+    this.startingShieldActive = false;
+    this.recentPatternHistory = [];
     this.running = true;
     this.ended = false;
     this.gameSpeed = 340;
@@ -220,7 +227,8 @@ export class GameScene extends Phaser.Scene {
     sound.startMusic();
 
     // Cleanly stop HUD & pause when parent scene stops
-    this.events.on(Phaser.Scenes.Events.SHUTDOWN, () => {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.applyRunBob, this);
       this.input.removeAllListeners();
       this.input.keyboard?.removeAllListeners();
       // Fully stop music on shutdown (menu / restart resets the loop).
@@ -488,7 +496,7 @@ export class GameScene extends Phaser.Scene {
     // in applyRunBob(): the sprite can sit up to ~5 px above groundY while
     // still being "on the ground". Without this tolerance the jump silently
     // no-ops on any tap that happens to coincide with a bob peak.
-    const onGround = this.corgi.body!.velocity.y === 0 && this.corgi.y >= this.groundY - 6;
+    const onGround = this.corgi.body!.velocity.y >= -1 && this.corgi.y >= this.groundY - 6;
     const canCoyote = now < this.coyoteUntil;
     if ((onGround || canCoyote) && now < this.jumpBufferedUntil) {
       // Stop the running bounce BEFORE applying jump velocity so scaleY is
@@ -497,6 +505,7 @@ export class GameScene extends Phaser.Scene {
       (this.corgi.body as Phaser.Physics.Arcade.Body).setVelocityY(this.jumpVelocity);
       this.jumpBufferedUntil = 0;
       this.coyoteUntil = 0;
+      this.landingUntil = 0;
       gameState.totalJumps += 1;
       gameState.saveTotals();
       this.setPose('jump');
@@ -570,7 +579,7 @@ export class GameScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     if (this.ended) return;
-    const dt = delta / 1000;
+    const dt = Math.min(50, Math.max(0, delta)) / 1000;
 
     // Ease game speed toward target for smooth acceleration
     this.gameSpeed += (this.targetSpeed - this.gameSpeed) * Math.min(1, dt * 2);
@@ -615,7 +624,7 @@ export class GameScene extends Phaser.Scene {
       s.x -= dx;
       // Rotate slightly for life
       s.rotation += dt * 2;
-      if (s.x < -80) s.destroy();
+      if (s.x < -80) { s.destroy(); return; }
       // Pickup collision
       const dxp = s.x - this.corgi.x;
       const dyp = s.y - (this.corgi.y - 90);
@@ -653,8 +662,10 @@ export class GameScene extends Phaser.Scene {
         sound.playThud();
         this.corgi.anims.stop();
         this.stopRunBounce();   // squash pose — no bounce while landing
+        this.landingUntil = time + 90;
         this.time.delayedCall(90, () => {
-          if (!this.ended) {
+          if (!this.ended && this.landingUntil !== 0 && this.corgi.body && this.corgi.body.velocity.y >= -1 && this.corgi.y >= this.groundY - 6) {
+            this.landingUntil = 0;
             // Return to the SELECTED corgi's OWN run animation (per-corgi
             // namespace: run / starter_run / cowboy_run / superhero_run /
             // pirate_run / astronaut_run).
@@ -669,7 +680,7 @@ export class GameScene extends Phaser.Scene {
       } else {
         body.setVelocityY(0);
         // On ground with negligible velocity → stay in run state.
-        if (this.corgi.anims.currentAnim?.key !== this.runAnimKey && !this.ended) {
+        if (time >= this.landingUntil && (!this.corgi.anims.isPlaying || this.corgi.anims.currentAnim?.key !== this.runAnimKey) && !this.ended) {
           if (this.anims.exists(this.runAnimKey)) {
             this.setPose('run');
             this.corgi.play(this.runAnimKey);
@@ -677,7 +688,7 @@ export class GameScene extends Phaser.Scene {
         }
         // Make sure the body-bounce is running whenever we are grounded and
         // still alive — recovers from any edge case where it was stopped.
-        if (!this.ended && (!this.runBounceTween || !this.runBounceTween.isPlaying())) {
+        if (!this.ended && time >= this.landingUntil && (!this.runBounceTween || !this.runBounceTween.isPlaying())) {
           this.startRunBounce();
         }
       }
